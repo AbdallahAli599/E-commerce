@@ -5,7 +5,7 @@ const { protect, restrictTo } = require("../middleware/authMiddleware");
 const upload = require("../middleware/upload");
 
 // public
-router.get("/", brandController.listBrands);
+router.get("/", brandController.getBrands);
 router.get("/:idOrSlug", brandController.getBrand);
 
 // admin only

@@ -1,87 +1,14 @@
 const Coupon = require("../models/couponModel");
+const factory = require("./handlerFactory");
 const Product = require("../models/productModel");
-const mongoose = require("mongoose");
 
-exports.createCoupon = async (req, res, next) => {
-  try {
-    const { name, expire, discount } = req.body;
-    if (!name || !expire || discount === undefined) {
-      return res.status(400).json({ message: "All fields are required" });
-    }
+exports.createCoupon = factory.createOne(Coupon);
+exports.listCoupons = factory.getAll(Coupon);
+exports.getCoupon = factory.getOne(Coupon);
+exports.updateCoupon = factory.updateOne(Coupon);
+exports.deleteCoupon = factory.deleteOne(Coupon);
 
-    const coupon = await Coupon.create({ name, expire, discount });
-    res.status(201).json({ data: coupon });
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.listCoupons = async (req, res, next) => {
-  try {
-    const coupons = await Coupon.find().sort({ createdAt: -1 });
-    res.json({ results: coupons.length, data: coupons });
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.getCoupon = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: "Invalid id" });
-    }
-
-    const coupon = await Coupon.findById(id);
-    if (!coupon) {
-      return res.status(404).json({ message: "Coupon not found" });
-    }
-    res.json({ data: coupon });
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.updateCoupon = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: "Invalid id" });
-    }
-
-    const allowed = ["name", "expire", "discount"];
-    const updates = {};
-    for (const k of allowed) {
-      if (req.body[k] !== undefined) updates[k] = req.body[k];
-    }
-
-    const coupon = await Coupon.findByIdAndUpdate(id, updates, { new: true });
-    if (!coupon) {
-      return res.status(404).json({ message: "Coupon not found" });
-    }
-    res.json({ data: coupon });
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.deleteCoupon = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: "Invalid id" });
-    }
-
-    const coupon = await Coupon.findByIdAndDelete(id);
-    if (!coupon) {
-      return res.status(404).json({ message: "Coupon not found" });
-    }
-    res.json({ message: "Coupon deleted successfully" });
-  } catch (err) {
-    next(err);
-  }
-};
-
+// Apply coupon to calculate discount on products
 exports.applyCoupon = async (req, res, next) => {
   try {
     const { code, products } = req.body;

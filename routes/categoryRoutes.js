@@ -12,17 +12,17 @@ router
     upload.single("image"),
     categoryController.createCategory
   )
-  .get(categoryController.getAll);
+  .get(categoryController.getCategories);
 
 router
   .route("/:id")
-  .get(categoryController.getOne)
+  .get(categoryController.getCategory)
   .patch(
     protect,
     restrictTo("admin"),
     upload.single("image"),
-    categoryController.update
+    categoryController.updateCategory
   )
-  .delete(protect, restrictTo("admin"), categoryController.delete);
+  .delete(protect, restrictTo("admin"), categoryController.deleteCategory);
 
 module.exports = router;

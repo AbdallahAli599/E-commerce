@@ -1,52 +1,50 @@
 const Category = require("../models/categoryModel");
+const factory = require("./handlerFactory");
+const asyncHandler = require("express-async-handler");
+const slugify = require("slugify");
+const ApiError = require("../utils/apiError");
 
-exports.createCategory = async (req, res, next) => {
-  try {
-    const data = { name: req.body.name };
-    if (req.file) data.image = req.file.filename; // if using multer
-    const cat = await Category.create(data);
-    res.status(201).json({ data: cat });
-  } catch (err) {
-    next(err);
-  }
-};
+// Use factory methods directly
+exports.getCategories = factory.getAll(Category);
+exports.getCategory = factory.getOne(Category);
+exports.deleteCategory = factory.deleteOne(Category);
 
-exports.getAll = async (req, res, next) => {
-  try {
-    const cats = await Category.find();
-    res.json({ results: cats.length, data: cats });
-  } catch (err) {
-    next(err);
-  }
-};
+// Custom create (adds slug and handles image)
+exports.createCategory = asyncHandler(async (req, res, next) => {
+  const { name } = req.body;
+  const data = { name };
 
-exports.getOne = async (req, res, next) => {
-  try {
-    const cat = await Category.findById(req.params.id);
-    if (!cat) return res.status(404).json({ message: "Not found" });
-    res.json({ data: cat });
-  } catch (err) {
-    next(err);
-  }
-};
+  // Add slug
+  if (name) data.slug = slugify(name);
 
-exports.update = async (req, res, next) => {
-  try {
-    const upd = await Category.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    res.json({ data: upd });
-  } catch (err) {
-    next(err);
-  }
-};
+  // Add image if uploaded
+  if (req.file) data.image = req.file.filename;
 
-exports.delete = async (req, res, next) => {
-  try {
-    await Category.findByIdAndDelete(req.params.id);
-    res.status(204).send();
-  } catch (err) {
-    next(err);
+  const category = await Category.create(data);
+  res.status(201).json({ data: category });
+});
+
+// Custom update (handles image)
+exports.updateCategory = asyncHandler(async (req, res, next) => {
+  const { name } = req.body;
+  const updateData = {};
+
+  if (name) {
+    updateData.name = name;
+    updateData.slug = slugify(name);
   }
-};
+
+  if (req.file) updateData.image = req.file.filename;
+
+  const category = await Category.findByIdAndUpdate(req.params.id, updateData, {
+    new: true,
+  });
+
+  if (!category) {
+    return next(
+      new ApiError(`No category found for this id ${req.params.id}`, 404)
+    );
+  }
+
+  res.status(200).json({ data: category });
+});

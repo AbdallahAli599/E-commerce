@@ -6,24 +6,18 @@ const { protect, restrictTo } = require("../middleware/authMiddleware");
 const upload = require("../middleware/upload");
 
 // Public read endpoints
-router.get("/", subCtrl.listSubcategories);
+router.get("/", subCtrl.setCategoryFilter, subCtrl.getSubcategories);
 router.get("/:idOrSlug", subCtrl.getSubcategory);
 
 // Protected admin endpoints (create/update/delete)
+router.use(protect, restrictTo("admin"));
 router.post(
   "/",
-  protect,
-  restrictTo("admin"),
   upload.single("image"),
+  subCtrl.setCategoryIdToBody,
   subCtrl.createSubcategory
 );
-router.patch(
-  "/:id",
-  protect,
-  restrictTo("admin"),
-  upload.single("image"),
-  subCtrl.updateSubcategory
-);
-router.delete("/:id", protect, restrictTo("admin"), subCtrl.deleteSubcategory);
+router.patch("/:id", upload.single("image"), subCtrl.updateSubcategory);
+router.delete("/:id", subCtrl.deleteSubcategory);
 
 module.exports = router;

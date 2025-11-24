@@ -13,12 +13,17 @@ const cpUpload = upload.fields([
 router
   .route("/")
   .post(protect, restrictTo("admin"), cpUpload, productController.createProduct)
-  .get(productController.getAll);
+  .get(productController.getProducts);
 
 router
   .route("/:id")
-  .get(productController.getOne)
-  .patch(protect, restrictTo("admin"), cpUpload, productController.update)
-  .delete(protect, restrictTo("admin"), productController.delete);
+  .get(productController.getProduct)
+  .patch(
+    protect,
+    restrictTo("admin"),
+    cpUpload,
+    productController.updateProduct
+  )
+  .delete(protect, restrictTo("admin"), productController.deleteProduct);
 
 module.exports = router;
