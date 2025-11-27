@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const brandController = require("../controllers/brandController");
-const { protect, restrictTo } = require("../middleware/authMiddleware");
+const { protect, allowedTo } = require("../middleware/authMiddleware");
 const upload = require("../middleware/upload");
 
 // public
@@ -10,7 +10,7 @@ router.get("/:idOrSlug", brandController.getBrand);
 
 // admin only
 router.use(protect);
-router.use(restrictTo("admin"));
+router.use(allowedTo("admin"));
 
 router.post("/", upload.single("image"), brandController.createBrand);
 router.patch("/:id", upload.single("image"), brandController.updateBrand);

@@ -27,12 +27,15 @@ app.use(
   require("./routes/reviewRoutes")
 );
 app.use("/api/v1/reviews", require("./routes/reviewRoutes"));
-
+app.use("/api/v1/wishlist", require("./routes/wishlistRoutes"));
+app.use("/api/v1/cart", require("./routes/cartRoutes"));
+app.use("/api/v1/coupons", require("./routes/couponRoutes"));
+app.use("/api/v1/users", require("./routes/userRoutes"));
 // global error handler (simple)
 app.use((err, req, res, next) => {
   console.error(err);
   res
-    .status(err.status || 500)
+    .status(err.statusCode || 500)
     .json({ status: "error", message: err.message || "Server Error" });
 });
 

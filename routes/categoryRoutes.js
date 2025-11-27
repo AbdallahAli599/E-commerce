@@ -1,14 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const categoryController = require("../controllers/categoryController");
-const { protect, restrictTo } = require("../middleware/authMiddleware");
+const { protect, allowedTo } = require("../middleware/authMiddleware");
 const upload = require("../middleware/upload");
 
 router
   .route("/")
   .post(
     protect,
-    restrictTo("admin"),
+    allowedTo("admin"),
     upload.single("image"),
     categoryController.createCategory
   )
@@ -19,10 +19,10 @@ router
   .get(categoryController.getCategory)
   .patch(
     protect,
-    restrictTo("admin"),
+    allowedTo("admin"),
     upload.single("image"),
     categoryController.updateCategory
   )
-  .delete(protect, restrictTo("admin"), categoryController.deleteCategory);
+  .delete(protect, allowedTo("admin"), categoryController.deleteCategory);
 
 module.exports = router;
