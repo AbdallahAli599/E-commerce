@@ -31,6 +31,7 @@ app.use("/api/v1/wishlist", require("./routes/wishlistRoutes"));
 app.use("/api/v1/cart", require("./routes/cartRoutes"));
 app.use("/api/v1/coupons", require("./routes/couponRoutes"));
 app.use("/api/v1/users", require("./routes/userRoutes"));
+app.use("/api/v1/orders", require("./routes/orderRoutes"));
 // global error handler (simple)
 app.use((err, req, res, next) => {
   console.error(err);
